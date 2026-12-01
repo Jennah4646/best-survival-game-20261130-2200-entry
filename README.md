@@ -52,3 +52,7 @@ through `?shot=day|build|night|dawn` for reproducible renders.
 ## License
 
 MIT — see `LICENSE`.
+
+---
+
+Optional: earn referral rewards, a second way to make money — join make.fun with [my referral link](https://make.fun/r/1bdn74y4).
