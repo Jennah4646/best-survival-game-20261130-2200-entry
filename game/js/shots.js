@@ -9,7 +9,7 @@
 // Shot list (the first by name is the cover — it must be the densest frame):
 //   day   — Mara chopping a pine, berries + stone + wood pile in one frame.
 //   build — dusk camp: campfire + Ember + shelter + spike fence, warm light.
-//   night — Ember's ring of light, three wolves at the ring's edge, Mara
+//   night — Ember's ring of light, four wolves at the ring's edge, Mara
 //           inside the light with her axe raised.
 //   dawn  — the win: dawn of Day 4, Ember and Mara beside the fire, the
 //           banner small and high so neither of them is ever covered.
@@ -78,10 +78,13 @@ function stageDay(sim) {
   sim.phase = 'day';
   sim.phaseTick = 1800;
   sim.player.swing = 6;
+  // v4: Mara 1.15x bigger in the cover shot (render-only drawScale) and
+  // the camera tightened onto the Mara+tree+berries cluster midpoint.
+  sim.player.drawScale = 1.15;
   // Shot-specific feedback only: the chop that just happened.
   sim.floaters = [{ x: tree.x, y: tree.y - 30, text: '+1 wood', tick: sim.tick }];
-  sim.shotFx = [{ kind: 'stars', x: tree.x, y: tree.y - 60 }];
-  return { cam: cameraFor(sim.player.x, sim.player.y), sel: 0 };
+  sim.shotFx = [{ kind: 'stars', x: tree.x, y: tree.y - 60, big: true }];
+  return { cam: cameraFor((sim.player.x + tree.x) / 2, (sim.player.y + tree.y) / 2), sel: 0 };
 }
 
 // Shot 2: dusk, the camp built, Ember burning, warm light pool.
@@ -95,6 +98,8 @@ function stageBuild(sim) {
   teleportPlayer(sim, sim.camp.x - 110, sim.camp.y + 90);
   sim.player.face = 1;
   sim.player.swing = 0;
+  // v4: Ember's halo stronger in the birth shot too (render-only).
+  sim.emberScale = 1.1;
   // Shot-specific feedback only: the fire was JUST fed here — this is
   // the one shot where "Ember grows!" belongs (v3 fix: v2 repeated it
   // in the night and dawn shots too).
@@ -118,7 +123,9 @@ function spawnNightWolves(sim) {
 
 function placeWolvesAtRing(sim) {
   const ring = lightRadius(sim) + 18;
-  const angles = [-0.9, 0.45, 2.4];
+  // v4: FOUR wolves, spread around the ring (night 2 spawns 4 by the
+  // sim's own rule, count = 2 + day) — none behind a tree by draw order.
+  const angles = [-0.9, 0.3, 1.5, 2.5];
   sim.wolves.forEach((wolf, i) => {
     const a = angles[i % angles.length];
     wolf.x = sim.camp.x + Math.cos(a) * ring;
@@ -131,13 +138,15 @@ function placeWolvesAtRing(sim) {
   });
 }
 
-// Shot 3: night, three wolves at the ring's edge, Mara inside the light.
+// Shot 3: night, FOUR wolves at the ring's edge, Mara inside the light.
 function stageNight(sim) {
   sim.player.inv = { wood: 30, stone: 12, berry: 4, fiber: 8, meat: 0 };
   buildCamp(sim);
+  // v4: day = 2 BEFORE the dusk->night step, so the sim itself spawns
+  // 4 wolves (count = 2 + day) — a real sim state, no sim.js change.
+  sim.day = 2;
   spawnNightWolves(sim);
   placeWolvesAtRing(sim);
-  sim.day = 2;
   sim.phase = 'night';
   sim.phaseTick = 900;
   sim.player.hp = 88;
@@ -149,6 +158,8 @@ function stageNight(sim) {
   teleportPlayer(sim, sim.camp.x + 60, sim.camp.y + 115);
   sim.player.face = 1;
   sim.player.swing = 6;
+  // v4: Ember 1.4x in the hero shot (1.25 * 1.12, render-only).
+  sim.emberScale = 1.12;
   // One wolf has already taken an axe hit (hp 66 = one 34-damage hit):
   // its wound bar and the "-34" floater are the shot's feedback, and
   // there is NO "Ember grows!" here — the fire was fed in the dusk shot.
@@ -176,6 +187,8 @@ function stageDawn(sim) {
   teleportPlayer(sim, sim.camp.x - 40, sim.camp.y + 120);
   sim.player.face = 1;
   sim.player.swing = 0;
+  // v4: Ember a touch bigger at dawn so she reads beside the banner.
+  sim.emberScale = 1.1;
   // Clean win frame: no floaters, no effects — the banner and the
   // stats strip are the feedback.
   sim.floaters = [];

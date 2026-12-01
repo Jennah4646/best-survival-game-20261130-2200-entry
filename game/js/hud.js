@@ -295,6 +295,10 @@ function drawWinBanner(ctx, sim) {
   ctx.fillStyle = '#ffffff';
   ctx.fillText(stats, 640, 595);
   ctx.font = '600 17px system-ui, sans-serif';
+  // v4: dark outline — the line sat bare on pale dawn ground and washed out.
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = 'rgba(20,25,10,0.85)';
+  ctx.strokeText('Press R to try again', 640, 624);
   ctx.fillStyle = '#e8e2d0';
   ctx.fillText('Press R to try again', 640, 624);
 }
